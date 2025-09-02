@@ -35,7 +35,7 @@ type Definition struct {
 	// one element, where each element is unique. You will probably only use this with strings.
 	Enum []string `json:"enum,omitempty"`
 	// Properties describes the properties of an object, if the schema type is Object.
-	Properties map[string]Definition `json:"properties,omitempty"`
+	Properties PropertiesMap `json:"properties"`
 	// Required specifies which properties are required, if the schema type is Object.
 	Required []string `json:"required,omitempty"`
 	// Items specifies which data type an array contains, if the schema type is Array.
@@ -46,6 +46,16 @@ type Definition struct {
 	// additionalProperties: false
 	// additionalProperties: jsonschema.Definition{Type: jsonschema.String}
 	AdditionalProperties any `json:"additionalProperties,omitempty"`
+}
+
+type PropertiesMap map[string]Definition
+
+func (p PropertiesMap) MarshalJSON() ([]byte, error) {
+	if p == nil {
+		return []byte(`{}`), nil
+	}
+	type Alias PropertiesMap
+	return json.Marshal((Alias)(p))
 }
 
 func (d *Definition) MarshalJSON() ([]byte, error) {
